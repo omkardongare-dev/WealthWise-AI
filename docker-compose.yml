@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:16
+    container_name: wealthwise-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wealthwise
+      POSTGRES_USER: wealthwise
+      POSTGRES_PASSWORD: wealthwise_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - wealthwise_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wealthwise -d wealthwise"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    container_name: wealthwise-api
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  wealthwise_pgdata:
